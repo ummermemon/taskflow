@@ -54,4 +54,68 @@ class AuthController extends Controller
         }
         
     }
+    public function login(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'email' => 'required|email',
+                'password' => 'required|string|max:255'
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => "Validation Error.",
+                    'errors' => $validator->errors()
+                ], 422);
+            }
+
+            $validated = $validator->validated();
+
+            $user = User::where('email', $validated['email'])->first();
+
+            if (!$user || !Hash::check($validated['password'], $user->password)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Invalid email or password.'
+                ], 401);
+            }
+
+            $token = $user->createToken('taskflow-token')->plainTextToken;
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Login successful.',
+                'user' => $user,
+                'token' => $token
+            ], 200);
+
+        } catch (\Throwable $th) {
+            report($th);
+            return response()->json([
+                'status' => false,
+                'message' => "Something went wrong. Please try again."
+            ], 500);
+        }
+    }
+
+    public function logout(Request $request)
+    {
+        try {
+            $request->user()->currentAccessToken()->delete();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Logout successful.'
+            ], 200);
+
+        } catch (\Throwable $th) {
+            report($th);
+
+            return response()->json([
+                'status' => false,
+                'message' => "Something went wrong. Please try again."
+            ], 500);
+        }
+    }
 }
