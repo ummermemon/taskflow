@@ -118,4 +118,25 @@ class AuthController extends Controller
             ], 500);
         }
     }
+
+    public function me(Request $request)
+    {
+        try {
+            $user = $request->user();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'User details fetched successfully.',
+                'user' => $user
+            ], 200);
+
+        } catch (\Throwable $th) {
+            report($th);
+
+            return response()->json([
+                'status' => false,
+                'message' => "Something went wrong. Please try again."
+            ], 500);
+        }
+    }
 }
