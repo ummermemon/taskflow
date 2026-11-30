@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use App\Models\Task;
 
 
 #[Fillable(['name', 'email', 'password'])]
@@ -24,6 +25,10 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
+    public function tasks()
+    {
+        return $this->hasMany(Task::class);
+    }
     protected function casts(): array
     {
         return [
