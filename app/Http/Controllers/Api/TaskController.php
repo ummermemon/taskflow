@@ -9,6 +9,35 @@ use Illuminate\Support\Facades\Validator;
 
 class TaskController extends Controller
 {
+    public function dashboard(Request $request)
+    {
+        try {
+            $tasks = $request->user()->tasks();
+
+            $statistics = [
+                'total_tasks' => $tasks->count(),
+                'pending_tasks' => $tasks->where('status', 'pending')->count(),
+                'in_progress_tasks' => $tasks->where('status', 'in_progress')->count(),
+                'completed_tasks' => $tasks->where('status', 'completed')->count(),
+                'high_priority_tasks' => $tasks->where('priority', 'high')->count(),
+            ];
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Dashboard statistics fetched successfully.',
+                'statistics' => $statistics
+            ], 200);
+
+        } catch (\Throwable $th) {
+            report($th);
+
+            return response()->json([
+                'status' => false,
+                'message' => "Something went wrong. Please try again."
+            ], 500);
+        }
+    }
+
     public function store(Request $request)
     {
         try {
@@ -217,4 +246,5 @@ class TaskController extends Controller
             ], 500);
         }
     }
+    
 }
