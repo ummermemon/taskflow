@@ -173,4 +173,48 @@ class TaskController extends Controller
             ], 500);
         }
     }
+
+    public function updateStatus(Request $request, $id)
+    {
+        try {
+            $task = $request->user()->tasks()->find($id);
+
+            if (!$task) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Task not found.'
+                ], 404);
+            }
+
+            $validator = Validator::make($request->all(), [
+                'status' => 'required|in:pending,in_progress,completed',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => "Validation Error.",
+                    'errors' => $validator->errors()
+                ], 422);
+            }
+
+            $validated = $validator->validated();
+
+            $task->update($validated);
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Task status updated successfully.',
+                'task' => $task
+            ], 200);
+
+        } catch (\Throwable $th) {
+            report($th);
+
+            return response()->json([
+                'status' => false,
+                'message' => "Something went wrong. Please try again."
+            ], 500);
+        }
+    }
 }
